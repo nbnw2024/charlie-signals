@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CharlieHR Historical Signal Analysis</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f2eae2;
+            color: #111128;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: #ffffff;
+            padding: 60px 50px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(17, 17, 40, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 20%;
+            width: 60%;
+            height: 8px;
+            background: #cd90ff;
+            border-radius: 50px;
+            transform: rotate(-1deg);
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            font-weight: 800;
+            margin-bottom: 15px;
+            color: #111128;
+            letter-spacing: -0.5px;
+        }
+        
+        .header .charlie-accent {
+            color: #cd90ff;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+            font-weight: 400;
+        }
+        
+        .header .subtitle {
+            color: #cd90ff;
+            font-weight: 600;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(17, 17, 40, 0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 10%;
+            width: 80%;
+            height: 6px;
+            background: #cd90ff;
+            border-radius: 50px;
+            transform: rotate(-0.5deg);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(205, 144, 255, 0.2);
+        }
+        
+        .stat-card .number {
+            font-size: 3.5em;
+            font-weight: 800;
+            color: #cd90ff;
+            line-height: 1;
+            margin-bottom: 12px;
+            margin-top: 10px;
+        }
+        
+        .stat-card .label {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(17, 17, 40, 0.08);
+        }
+        
+        .card h2 {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #111128;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .card h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 4px;
+            background: #cd90ff;
+            border-radius: 50px;
+        }
+        
+        .chart-bar {
+            margin: 25px 0;
+        }
+        
+        .chart-bar .label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #111128;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95em;
+        }
+        
+        .chart-bar .percentage {
+            color: #cd90ff;
+            font-weight: 700;
+        }
+        
+        .chart-bar .bar-container {
+            background: #f2eae2;
+            border-radius: 50px;
+            height: 48px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid #f2eae2;
+        }
+        
+        .chart-bar .bar {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            padding-left: 20px;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.9em;
+            transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 50px;
+        }
+        
+        .bar.violet { background: #cd90ff; }
+        .bar.green { background: #4fd384; }
+        .bar.goldenrod { background: #ffaa44; }
+        .bar.blue { background: #00b0da; }
+        .bar.tomato { background: #dd564d; }
+        
+        .pie-chart {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 40px 0;
+        }
+        
+        .pie-chart svg {
+            max-width: 280px;
+            height: auto;
+            filter: drop-shadow(0 10px 20px rgba(205, 144, 255, 0.2));
+        }
+        
+        .pie-legend {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .pie-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px;
+            background: #f2eae2;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        
+        .pie-legend-item:hover {
+            background: #ffffff;
+            box-shadow: 0 4px 15px rgba(205, 144, 255, 0.15);
+            transform: translateX(5px);
+        }
+        
+        .pie-legend-item .color-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        
+        .pie-legend-item strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #111128;
+        }
+        
+        .pie-legend-item small {
+            color: #666;
+        }
+        
+        .risk-item {
+            background: #ffffff;
+            border-left: 5px solid #dd564d;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(17, 17, 40, 0.05);
+        }
+        
+        .risk-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 25px rgba(221, 86, 77, 0.2);
+        }
+        
+        .risk-item h3 {
+            color: #dd564d;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+        
+        .risk-item p {
+            color: #666;
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+        
+        .risk-item strong {
+            color: #111128;
+        }
+        
+        .risk-item.medium {
+            border-left-color: #ffaa44;
+        }
+        
+        .risk-item.medium:hover {
+            box-shadow: 0 8px 25px rgba(255, 170, 68, 0.2);
+        }
+        
+        .risk-item.medium h3 {
+            color: #ffaa44;
+        }
+        
+        .segment-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .segment-box {
+            background: #ffffff;
+            padding: 35px;
+            border-radius: 20px;
+            border: 3px solid #cd90ff;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .segment-box::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            right: 10%;
+            width: 40%;
+            height: 6px;
+            background: #4fd384;
+            border-radius: 50px;
+            transform: rotate(1deg);
+        }
+        
+        .segment-box h3 {
+            color: #cd90ff;
+            margin-bottom: 20px;
+            margin-top: 10px;
+            font-size: 1.6em;
+            font-weight: 700;
+        }
+        
+        .segment-box ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .segment-box li {
+            padding: 15px 0;
+            border-bottom: 1px solid #f2eae2;
+            color: #666;
+        }
+        
+        .segment-box li:last-child {
+            border-bottom: none;
+        }
+        
+        .segment-box .emoji {
+            margin-right: 12px;
+            font-size: 1.2em;
+        }
+        
+        .segment-box strong {
+            color: #111128;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.75em;
+            font-weight: 700;
+            margin-left: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge.critical {
+            background: #dd564d;
+            color: #ffffff;
+        }
+        
+        .badge.high {
+            background: #ffaa44;
+            color: #ffffff;
+        }
+        
+        .badge.medium {
+            background: #00b0da;
+            color: #ffffff;
+        }
+        
+        .badge.low {
+            background: #4fd384;
+            color: #ffffff;
+        }
+        
+        .insight-box {
+            background: #cd90ff;
+            padding: 45px;
+            border-radius: 20px;
+            margin-top: 40px;
+            box-shadow: 0 10px 30px rgba(205, 144, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .insight-box::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10%;
+            width: 80%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            transform: rotate(-0.5deg);
+        }
+        
+        .insight-box h2 {
+            color: #ffffff;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            margin-top: 10px;
+            border-bottom: 3px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .insight-box h2::after {
+            display: none;
+        }
+        
+        .insight-box ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .insight-box li {
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 1.05em;
+            color: #ffffff;
+        }
+        
+        .insight-box li:last-child {
+            border-bottom: none;
+        }
+        
+        .insight-box li strong {
+            color: #ffffff;
+            font-weight: 700;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        thead tr {
+            background: #f2eae2;
+            border-bottom: 3px solid #cd90ff;
+        }
+        
+        th {
+            text-align: left;
+            padding: 20px 15px;
+            font-weight: 700;
+            color: #111128;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+        
+        th:not(:first-child) {
+            text-align: center;
+        }
+        
+        tbody tr {
+            border-bottom: 1px solid #f2eae2;
+            transition: background 0.2s;
+        }
+        
+        tbody tr:hover {
+            background: #f2eae2;
+        }
+        
+        td {
+            padding: 20px 15px;
+            color: #666;
+        }
+        
+        td:not(:first-child) {
+            text-align: center;
+        }
+        
+        td strong {
+            color: #111128;
+        }
+        
+        .footer {
+            text-align: center;
+            color: #666;
+            margin-top: 60px;
+            padding: 30px;
+            font-size: 0.9em;
+            border-top: 2px solid #f2eae2;
+        }
+        
+        .footer strong {
+            color: #cd90ff;
+        }
+        
+        /* Brush stroke accents */
+        .brush-accent {
+            position: absolute;
+            border-radius: 50px;
+            opacity: 0.6;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .segment-comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .stat-card .number {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="subtitle">HISTORICAL SIGNAL ANALYSIS</div>
+            <h1><span class="charlie-accent">Charlie</span>HR Intelligence</h1>
+            <p><strong>Step 3 outcomes dashboard</strong> | Analysis period: Dec 30, 2025 - Jan 7, 2026</p>
+            <p>11 customer conversations analyzed</p>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="number">64%</div>
+                <div class="label">Product gaps</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">36%</div>
+                <div class="label">Education gaps</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">27%</div>
+                <div class="label">Revenue risk</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">1</div>
+                <div class="label">Confirmed churn</div>
+            </div>
+        </div>
+        
+        <div class="grid">
+            <div class="card">
+                <h2>Trend summary: theme frequency</h2>
+                
+                <div class="chart-bar">
+                    <div class="label">
+                        <span>🗓️ Time off management</span>
+                        <span class="percentage">27%</span>
+                    </div>
+                    <div class="bar-container">
+                        <div class="bar violet" style="width: 27%;">3 of 11</div>
+                    </div>
+                </div>
+                
+                <div class="chart-bar">
+                    <div class="label">
+                        <span>💳 Account & billing</span>
+                        <span class="percentage">18%</span>
+                    </div>
+                    <div class="bar-container">
+                        <div class="bar tomato" style="width: 18%;">2 of 11</div>
+                    </div>
+                </div>
+                
+                <div class="chart-bar">
+                    <div class="label">
+                        <span>📈 Reports/data management</span>
+                        <span class="percentage">9%</span>
+                    </div>
+                    <div class="bar-container">
+                        <div class="bar blue" style="width: 9%;">1 of 11</div>
+                    </div>
+                </div>
+                
+                <div class="chart-bar">
+                    <div class="label">
+                        <span>🚀 Onboarding/migration</span>
+                        <span class="percentage">9%</span>
+                    </div>
+                    <div class="bar-container">
+                        <div class="bar goldenrod" style="width: 9%;">1 of 11</div>
+                    </div>
+                </div>
+                
+                <div class="chart-bar">
+                    <div class="label">
+                        <span>🎯 Recruit product</span>
+                        <span class="percentage">9%</span>
+                    </div>
+                    <div class="bar-container">
+                        <div class="bar green" style="width: 9%;">1 of 11</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>The "why" mix</h2>
+                <div class="pie-chart">
+                    <svg viewBox="0 0 200 200">
+                        <circle cx="100" cy="100" r="70" fill="none" stroke="#cd90ff" stroke-width="50" stroke-dasharray="281.5 440" transform="rotate(-90 100 100)"/>
+                        <circle cx="100" cy="100" r="70" fill="none" stroke="#4fd384" stroke-width="50" stroke-dasharray="158.5 440" stroke-dashoffset="-281.5" transform="rotate(-90 100 100)"/>
+                        <text x="100" y="95" text-anchor="middle" font-size="28" font-weight="800" fill="#cd90ff">64%</text>
+                        <text x="100" y="115" text-anchor="middle" font-size="11" fill="#666" font-weight="600">PRODUCT</text>
+                    </svg>
+                </div>
+                <div class="pie-legend">
+                    <div class="pie-legend-item">
+                        <div class="color-circle" style="background: #cd90ff;"></div>
+                        <div>
+                            <strong>Product gaps</strong><br>
+                            <small>7 of 11 conversations</small>
+                        </div>
+                    </div>
+                    <div class="pie-legend-item">
+                        <div class="color-circle" style="background: #4fd384;"></div>
+                        <div>
+                            <strong>Education gaps</strong><br>
+                            <small>4 of 11 conversations</small>
+                        </div>
+                    </div>
+                </div>
+                <p style="margin-top: 25px; font-style: italic; color: #666; line-height: 1.8;">
+                    Nearly two-thirds of issues stem from missing features or product limitations, not user education.
+                </p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>Baseline definition: top customer themes</h2>
+            
+            <div class="risk-item high">
+                <h3>🔴 1. Custom bank holiday management <span class="badge critical">CRITICAL</span></h3>
+                <p><strong>Segment:</strong> Evolve (31+ employees) | <strong>Frequency:</strong> 9%</p>
+                <p><strong>Evidence:</strong> "trying to sort this out for a few years now... making us very much look at an alternative HRIS"</p>
+                <p><strong>Status:</strong> Multi-year persistent issue, active competitor evaluation</p>
+            </div>
+            
+            <div class="risk-item high">
+                <h3>🔴 2. Billing flexibility (pause/suspend) <span class="badge critical">CRITICAL</span></h3>
+                <p><strong>Segment:</strong> Stand (≤30 employees) | <strong>Frequency:</strong> 18%</p>
+                <p><strong>Evidence:</strong> 2 instances (1 and 13 employee companies), forces cancellation during restructuring</p>
+                <p><strong>Status:</strong> Persistent churn driver for micro-businesses</p>
+            </div>
+            
+            <div class="risk-item high">
+                <h3>🔴 3. Data export quality/portability <span class="badge critical">CHURNED</span></h3>
+                <p><strong>Segment:</strong> Evolve (138 employees) | <strong>Frequency:</strong> 9%</p>
+                <p><strong>Evidence:</strong> Corrupted performance review exports, customer already left platform</p>
+                <p><strong>Status:</strong> Technical defect preventing clean exit</p>
+            </div>
+            
+            <div class="risk-item medium">
+                <h3>🟡 4. Time off UI clarity (offboarding) <span class="badge medium">MEDIUM</span></h3>
+                <p><strong>Segment:</strong> Universal | <strong>Frequency:</strong> 9%</p>
+                <p><strong>Evidence:</strong> Support confirmed "team is aware from other feedback"</p>
+                <p><strong>Status:</strong> Already on product roadmap</p>
+            </div>
+            
+            <div class="risk-item medium">
+                <h3>🟡 5. Recruit-HR integration (existing employees) <span class="badge medium">MEDIUM</span></h3>
+                <p><strong>Segment:</strong> Stand (15-25 employees) | <strong>Frequency:</strong> 9%</p>
+                <p><strong>Evidence:</strong> Can't use Recruit templates for internal promotions</p>
+                <p><strong>Status:</strong> Fundamental architectural limitation</p>
+            </div>
+            
+            <div class="risk-item medium">
+                <h3>🟡 6. Future-dated reporting <span class="badge medium">MEDIUM</span></h3>
+                <p><strong>Segment:</strong> Stand (20-30 employees) | <strong>Frequency:</strong> 9%</p>
+                <p><strong>Evidence:</strong> Cannot preview salary changes before effective date</p>
+                <p><strong>Status:</strong> Product feedback logged (year-end planning blocker)</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>Segment insight: Evolve vs. Stand</h2>
+            <div class="segment-comparison">
+                <div class="segment-box">
+                    <h3>🏢 EVOLVE (30+ employees)</h3>
+                    <p style="margin-bottom: 20px; color: #666;"><strong style="color: #cd90ff;">36% of conversations</strong> (4 of 11)</p>
+                    <ul>
+                        <li><span class="emoji">🌍</span> <strong>International/multi-location complexity</strong><br>
+                        <small>Custom bank holidays, multi-state operations</small></li>
+                        <li><span class="emoji">📊</span> <strong>Data governance & portability</strong><br>
+                        <small>GDPR exports, performance review data, compliance</small></li>
+                        <li><span class="emoji">🎯</span> <strong>Advanced recruiting</strong><br>
+                        <small>Job ad configuration, bulk hiring needs</small></li>
+                        <li><span class="emoji">⚖️</span> <strong>Year-end bulk operations</strong><br>
+                        <small>Team-wide reporting, policy management</small></li>
+                    </ul>
+                </div>
+                
+                <div class="segment-box">
+                    <h3>🏪 STAND (≤30 employees)</h3>
+                    <p style="margin-bottom: 20px; color: #666;"><strong style="color: #cd90ff;">64% of conversations</strong> (7 of 11)</p>
+                    <ul>
+                        <li><span class="emoji">💰</span> <strong>Billing flexibility & retention</strong><br>
+                        <small>No pause option forces cancellation, cash flow sensitivity</small></li>
+                        <li><span class="emoji">🔧</span> <strong>Basic workflow gaps</strong><br>
+                        <small>Recruit-HR disconnect, time off calculations</small></li>
+                        <li><span class="emoji">🚀</span> <strong>Implementation & adoption</strong><br>
+                        <small>Bulk onboarding, migration support, trial confusion</small></li>
+                        <li><span class="emoji">🔍</span> <strong>Feature discovery</strong><br>
+                        <small>Permission structures, reporting capabilities</small></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="insight-box">
+            <h2>Key insights & actions</h2>
+            <ul>
+                <li>🚨 <strong>First confirmed churn:</strong> 138-employee customer left platform (largest in sample) with data export issues</li>
+                <li>⚠️ <strong>Support quality alert:</strong> First negative feedback - new customer felt "just provided links" without real support</li>
+                <li>📉 <strong>Billing pause = silent killer:</strong> 18% of conversations - small businesses forced to cancel during cash flow issues</li>
+                <li>🌍 <strong>Bank holidays = multi-year pain:</strong> Customer explicitly mentioned evaluating "alternative HRIS" after years of frustration</li>
+                <li>🎯 <strong>Product gaps dominate:</strong> 64% of issues are missing features, not training needs</li>
+                <li>📊 <strong>Time off less dominant:</strong> 27% (down from 60% in small test) - suggests year-end seasonality</li>
+                <li>✅ <strong>Education opportunities:</strong> 36% resolved with guidance, but delivery quality matters (personalization vs. links)</li>
+            </ul>
+        </div>
+        
+        <div class="card" style="margin-top: 40px;">
+            <h2>Trend changes: initial vs. expanded test</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Initial (n=5)</th>
+                        <th>Expanded (n=11)</th>
+                        <th>Change</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Product gaps</strong></td>
+                        <td>80%</td>
+                        <td>64%</td>
+                        <td style="color: #ffaa44;">↓ 16pp</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Education gaps</strong></td>
+                        <td>20%</td>
+                        <td>36%</td>
+                        <td style="color: #00b0da;">↑ 16pp</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Revenue risk</strong></td>
+                        <td>40%</td>
+                        <td>27%</td>
+                        <td style="color: #4fd384;">↓ 13pp</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Time off theme</strong></td>
+                        <td>60%</td>
+                        <td>27%</td>
+                        <td style="color: #4fd384;">↓ 33pp</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Billing theme</strong></td>
+                        <td>20%</td>
+                        <td>18%</td>
+                        <td style="color: #666;">→ Consistent</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Confirmed churn</strong></td>
+                        <td>0%</td>
+                        <td>9%</td>
+                        <td style="color: #dd564d;">🚨 NEW</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Negative feedback</strong></td>
+                        <td>0%</td>
+                        <td>9%</td>
+                        <td style="color: #dd564d;">⚠️ NEW</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="footer">
+            <p><strong>CharlieHR Historical Signal Architect</strong></p>
+            <p>Framework status: ✅ Validated | Ready for 12-24 month deployment</p>
+            <p>Generated: February 20, 2026 | Contact: Patrick Morrison</p>
+        </div>
+    </div>
+</body>
+</html>
